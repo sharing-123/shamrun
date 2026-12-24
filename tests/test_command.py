@@ -128,8 +128,9 @@ def test_parquet(box):
     pd = pytest.importorskip("pandas")
     pytest.importorskip("pyarrow")
     pd.DataFrame({"x": np.arange(40.0), "y": pd.Categorical(["a", "b"] * 20)}).to_parquet("d.parquet")
-    cmd = box.script("import sys,json,pandas as pd;d=pd.read_parquet(sys.argv[1]);"
-                     "print(json.dumps({'hit':str(d.y.dtype)=='category','y':''.join(d.y)}))")
+    # pyarrow 17 sometimes aborts while Python shuts down, so the script leaves without a shutdown
+    cmd = box.script("import os,sys,json,pandas as pd;d=pd.read_parquet(sys.argv[1]);"
+                     "print(json.dumps({'hit':str(d.y.dtype)=='category','y':''.join(d.y)}),flush=True);os._exit(0)")
     r = audit_command(cmd, "d.parquet", "y", claim="hit", n=3)
     assert r.findings == 3 and not r.warnings
 

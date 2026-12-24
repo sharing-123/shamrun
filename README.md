@@ -6,11 +6,13 @@
 
 shamrun reruns your whole pipeline on data with the signal destroyed and counts how often it still finds something.
 
-[Try it](#try-it) · [Your own pipeline](#your-own-pipeline) · [Choosing the null](#choosing-the-null) · [Measurements](#what-was-measured) · [Limits](#limits)
+[Try it](#try-it) · [Your own pipeline](#your-own-pipeline) · [Choosing the null](#choosing-the-null) · [Measurements](#what-was-measured) · [Limits](#limits) · [Site](https://sharing-123.github.io/shamrun/)
 
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg"><img src="assets/stats-dark.svg" width="100%" alt="Headline measurements"></picture>
 
 <img src="assets/journey.webp" width="100%" alt="One flight past all seven scenes">
+
+The same flight runs live on [the site](https://sharing-123.github.io/shamrun/), where scrolling moves the camera.
 
 ## Try it
 

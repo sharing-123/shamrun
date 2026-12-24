@@ -33,11 +33,13 @@ TEXT = f"""<p align="center">{clip("banner", "Two astronomical clocks, one coppe
 
 shamrun reruns your whole pipeline on data with the signal destroyed and counts how often it still finds something.
 
-[Try it](#try-it) · [Your own pipeline](#your-own-pipeline) · [Choosing the null](#choosing-the-null) · [Measurements](#what-was-measured) · [Limits](#limits)
+[Try it](#try-it) · [Your own pipeline](#your-own-pipeline) · [Choosing the null](#choosing-the-null) · [Measurements](#what-was-measured) · [Limits](#limits) · [Site](https://sharing-123.github.io/shamrun/)
 
 {both("stats", "Headline measurements")}
 
 {clip("journey", "One flight past all seven scenes")}
+
+The same flight runs live on [the site](https://sharing-123.github.io/shamrun/), where scrolling moves the camera.
 
 ## Try it
 

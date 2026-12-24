@@ -17,7 +17,7 @@ const capture = location.search.includes('capture'), pct = (x, d = 1) => (100 * 
 const E = evidence, leaky = E.demo.leaky, fixed = E.demo.fixed, pat = E.designs.patients, need = E.runs_needed_05, sig = E.real_signal;
 const pair = (a, la, b, lb) => `<div class="pair"><div><b class="copper">${a}</b><span>${la}</span></div><div><b>${b}</b><span>${lb}</span></div></div>`;
 
-const text = innerWidth > 820 ? E.demo.text : E.demo.text.replace(/  (#+)( +)(?=\d)/g, (_, b) => '  ' + '#'.repeat(b.length / 2).padEnd(21));
+const text = innerWidth > 820 ? E.demo.text : E.demo.text.replace(/(?<=\d)  (#*)( +)(?=\d)/g, (_, b) => '  ' + '#'.repeat(b.length / 2).padEnd(21));
 function typed(u) {
   const n = Math.floor(ease(u, 0.02, 0.62) * text.length * (1 - ease(u, 0.985, 1)));
   return esc(text.slice(0, n)).replace(/^\$.*$/gm, '<i>$&</i>').replace(/(\d+ of \d+ still claimed a finding)/g, '<b>$1</b>') + '<span class="caret">_</span>' + `<span style="visibility:hidden">${esc(text.slice(n))}</span>`;

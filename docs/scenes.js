@@ -109,7 +109,9 @@ export function bells({ evidence }) {
 }
 
 // ------------------------------------------------------------------ six flawed analyses beside their repairs
-export const SHORT = ['selecting features\non all rows', 'best of\n20 tests', 'testing until\nsignificant', 'oversampling\nbefore the split', 'encoding on\nall rows', 'readings taken\nfor patients'];
+export const SHORT = innerWidth > 820
+  ? ['selecting features\non all rows', 'best of\n20 tests', 'testing until\nsignificant', 'oversampling\nbefore the split', 'encoding on\nall rows', 'readings taken\nfor patients']
+  : ['selecting\nfeatures on\nall rows', 'best of\n20 tests\n ', 'testing\nuntil\nsignificant', 'oversampling\nbefore\nthe split', 'encoding\non all\nrows', 'readings\ntaken for\npatients'];
 export function columns({ evidence }) {
   const g = new THREE.Group(), tags = [], H = 3.7, base = -1.95, list = [];
   evidence.pipelines.forEach(p => {

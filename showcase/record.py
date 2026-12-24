@@ -33,7 +33,7 @@ def open_page(browser, width, height):
     page = browser.new_page(viewport={"width": width, "height": height})
     page.on("pageerror", lambda e: print("page error:", e, flush=True))
     page.on("console", lambda m: m.type == "error" and print("console:", m.text[:300], flush=True))
-    for attempt in range(3):  # three.js and the fonts come from a CDN
+    for _ in range(3):  # three.js and the fonts come from a CDN
         page.goto(f"http://127.0.0.1:{PORT}/?capture")
         try:
             page.wait_for_function("window.ready", timeout=30_000)
@@ -72,11 +72,28 @@ def look(browser):
     print(path)
 
 
+def big(browser):
+    """Full size stills of the middle of every scene, and the phone."""
+    page = open_page(browser, 1280, 640)
+    out = ROOT / "stills"
+    out.mkdir(exist_ok=True)
+    for c in page.evaluate("shot.chapters"):
+        grab(page, f"shot.clip('{c['id']}', 0.55)").save(out / f"{c['id']}.jpg", quality=90)
+    page.close()
+    page = open_page(browser, 390, 780)
+    sheet = Image.new("RGB", (7 * 390, 780))
+    for i, c in enumerate(page.evaluate("shot.chapters")):
+        sheet.paste(grab(page, f"shot.clip('{c['id']}', 0.55)"), (i * 390, 0))
+    sheet.save(out / "phone.jpg", quality=88)
+
+
 def record(name):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", args=ARGS)
         if name == "look":
             look(browser)
+        elif name == "big":
+            big(browser)
         elif name == "banner":
             film(open_page(browser, 1600, 600), name, "shot.banner(%s)", 8)
         elif name == "journey":

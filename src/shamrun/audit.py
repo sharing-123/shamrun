@@ -100,7 +100,7 @@ class _Shams:
         self(1)  # refuses impossible requests before any advice is given
         out = advice({c: self.table.get(c) for c in dict.fromkeys(self.table.columns)
                       if self.table.columns.count(c) == 1}, self.names, self.null, self.time)
-        look = min(n, 200)
+        look = min(n, 200 if len(self.table) <= 5000 else 3)  # long tables rarely run out of rearrangements
         real = [codes(v).tobytes() for v in self.y.values()]
         seen, same = set(), 0
         for s in range(1, look + 1):
@@ -285,6 +285,8 @@ def audit_command(command: Sequence[str], data: str | Path, target, *, claim=Non
         store.mkdir(parents=True, exist_ok=True)
         (Path(cache) / ".gitignore").write_text("*\n")
 
+    allowed = {0, judge.claim_exit} if judge.claim_exit else {0, 1} if judge.claim_exit == 0 else {0}
+
     def one(seed: int) -> Run:
         saved = store / f"{seed}.json" if store else None
         got = None
@@ -293,6 +295,8 @@ def audit_command(command: Sequence[str], data: str | Path, target, *, claim=Non
                 got = json.loads(saved.read_text("utf-8"))
             except ValueError:
                 got = None  # a write cut short by a crash
+        if got is not None and got["code"] not in allowed:
+            got = None  # a failure may have been a passing one, so it is tried again
         run = Run(seed, cached=got is not None)
         if got is None:
             # The folder name is random and the file keeps its name, so a program cannot tell a sham from the original.
@@ -310,7 +314,6 @@ def audit_command(command: Sequence[str], data: str | Path, target, *, claim=Non
         run.seconds = got["seconds"]
         text = got.get("out", got["stdout"])
         crashed = "Traceback (most recent call last)" in got["stderr"] and got["code"] != 0
-        allowed = {0, judge.claim_exit} if judge.claim_exit else {0, 1} if judge.claim_exit == 0 else {0}
         if got["late"]:
             run.error = f"no answer within {timeout:g} seconds"
         elif crashed or got["code"] not in allowed:

@@ -161,3 +161,28 @@ def test_workers_overlap(box):
     audit_command(cmd, "d.csv", "y", claim="hit", n=6, workers=6)
     assert time.time() - t < 6
     assert threading.active_count() < 10
+
+
+def test_a_failed_run_is_tried_again(box):
+    cmd = box.script("import pathlib,sys\nif not pathlib.Path('ready').exists(): sys.exit('service down')\n"
+                     "print('{\"hit\": true}')")
+    with pytest.raises(ShamError, match="service down"):
+        audit_command(cmd, "d.csv", "y", claim="hit", n=2)
+    (box.path / "ready").write_text("")
+    assert audit_command(cmd, "d.csv", "y", claim="hit", n=2).findings == 2
+
+
+def test_unicode_line_separators_stay_inside_their_cell(box):
+    (box.path / "u.csv").write_text("x,y\na\u2028b,1\nc\x85d,2\ne\x0cf,3\n", encoding="utf-8")
+    cmd = box.script("import sys,json;t=open(sys.argv[1],encoding='utf-8',newline='').read()\n"
+                     "print(json.dumps({'hit': t.count('\\n') == 4 and 'a\\u2028b' in t}))")
+    assert audit_command(cmd, "u.csv", "y", claim="hit", n=3).findings == 3
+
+
+def test_a_program_that_is_not_python(box):
+    import shutil
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    (box.path / "s.js").write_text("const t=require('fs').readFileSync(process.argv[2],'utf8');"
+                                     "console.log(JSON.stringify({n:t.length}))")
+    assert audit_command(["node", "s.js", "{data}"], "d.csv", "y", claim="n > 10", n=3).findings == 3

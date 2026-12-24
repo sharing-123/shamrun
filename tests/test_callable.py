@@ -109,3 +109,13 @@ def test_nan_scores_are_failures():
 def test_bad_options(kw, words):
     with pytest.raises(ShamError, match=words):
         audit(corr, frame(), "y", **kw)
+
+
+def test_a_large_table_is_checked_quickly():
+    import time
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(rng.normal(size=(200_000, 8))).rename(columns=str).assign(
+        user=rng.integers(0, 20_000, 200_000), y=rng.random(200_000))
+    start = time.time()
+    r = audit(lambda d: {"hit": False}, df, "y", claim="hit", n=2)
+    assert not r.warnings and time.time() - start < 25

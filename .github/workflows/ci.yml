@@ -42,6 +42,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uvx ruff check src tests showcase
       - run: uvx --from actionlint-py actionlint
+      - run: python3 showcase/readme.py --check
 
   package:
     name: Build and try the wheel

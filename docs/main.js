@@ -17,7 +17,7 @@ const capture = location.search.includes('capture'), pct = (x, d = 1) => (100 * 
 const E = evidence, leaky = E.demo.leaky, fixed = E.demo.fixed, pat = E.designs.patients, need = E.runs_needed_05, sig = E.real_signal;
 const pair = (a, la, b, lb) => `<div class="pair"><div><b class="copper">${a}</b><span>${la}</span></div><div><b>${b}</b><span>${lb}</span></div></div>`;
 
-const text = E.demo.text;
+const text = innerWidth > 820 ? E.demo.text : E.demo.text.replace(/  (#+)( +)(?=\d)/g, (_, b) => '  ' + '#'.repeat(b.length / 2).padEnd(21));
 function typed(u) {
   const n = Math.floor(ease(u, 0.02, 0.62) * text.length * (1 - ease(u, 0.985, 1)));
   return esc(text.slice(0, n)).replace(/^\$.*$/gm, '<i>$&</i>').replace(/(\d+ of \d+ still claimed a finding)/g, '<b>$1</b>') + '<span class="caret">_</span>' + `<span style="visibility:hidden">${esc(text.slice(n))}</span>`;
@@ -37,8 +37,8 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, pr
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 160), INK = new THREE.Color(0x060403);
 scene.background = INK; scene.fog = new THREE.Fog(INK, 17, 44);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
-const key = new THREE.SpotLight(0xffd9b0, 420, 40, 0.62, 0.75, 1.9), rim = new THREE.DirectionalLight(0xaebfe0, 1.5), low = new THREE.PointLight(0xff7a35, 30, 18);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
+const key = new THREE.SpotLight(0xffd9b0, 150, 40, 0.62, 0.75, 1.9), rim = new THREE.DirectionalLight(0xaebfe0, 1.5), low = new THREE.PointLight(0xff7a35, 30, 18);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key, key.target, rim, rim.target, low);
 
 // Polished obsidian. A dim mirror, with a second plane that only holds the shadows.
@@ -53,12 +53,17 @@ const shade = new THREE.Mesh(new THREE.PlaneGeometry(400, 90), new THREE.ShadowM
 // The hall behind the stations, tall silver ribs with a copper course.
 const GAP = 24, ribs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.05, 16, 12), new THREE.MeshStandardMaterial({ color: 0x8b5a42, metalness: 1, roughness: 0.35 }), 110), o3 = new THREE.Object3D();
 for (let i = 0; i < 110; i++) { o3.position.set(-24 + i * 2, 4, -11 - 1.6 * Math.cos(i * 2 / GAP * Math.PI * 2)); o3.updateMatrix(); ribs.setMatrixAt(i, o3.matrix); } scene.add(ribs);
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(400, 34), new THREE.ShaderMaterial({ fog: false, depthWrite: false, uniforms: { x: { value: 0 } },
+  vertexShader: 'varying vec3 p; void main(){ p = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float x; varying vec3 p; float n(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){ float r = length((p.xy - vec2(x, 0.6)) * vec2(0.075, 0.12)); vec3 c = vec3(0.0024, 0.0016, 0.0012) + vec3(0.070, 0.026, 0.012) * exp(-r * r * 2.2) + vec3(0.012, 0.014, 0.020) * exp(-r * r * 0.7); gl_FragColor = vec4(c + (n(gl_FragCoord.xy) - 0.5) * 0.0035, 1.0); }` }));
+glow.position.set(80, 6, -14); scene.add(glow);
 const dust = new Float32Array(2400 * 3).map((_, i) => { const h = (Math.abs(Math.sin(i * 91.7 + 3)) * 43758.5) % 1; return [h * 190 - 20, h * 11 - 3, h * 16 - 9][i % 3]; });
 const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dust, 3)), new THREE.PointsMaterial({ color: 0xffb870, size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(motes);
 
 const stations = CHAPTERS.map((c, i) => { const s = build[c.id]({ evidence }); s.group.position.x = i * GAP; scene.add(s.group); return s; });
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-const lens = new BokehPass(scene, camera, { focus: 13, aperture: 0.0011, maxblur: 0.007 }), bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.6, 0.9);
+const lens = new BokehPass(scene, camera, { focus: 13, aperture: 0.0006, maxblur: 0.007 }), bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.5, 1.05);
 composer.addPass(new RenderPass(scene, camera)); composer.addPass(lens); composer.addPass(bloom); composer.addPass(new OutputPass());
 const small = () => innerWidth <= 820, pointer = { x: 0, y: 0 };
 function size() { const r = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(r); composer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); }
@@ -77,17 +82,17 @@ function tags(i, u, alpha) {
 const side = i => (CHAPTERS[i].wide ? 'wide' : i % 2 ? 'right' : 'left'), SHIFT = { left: 0.205, right: -0.205, wide: 0.33 };
 
 // s is the place along the hall, a whole number at each station. The camera pulls back and glides, with no cut.
-function draw(s, clock, shiftTo) {
+function draw(s, clock, shiftTo, drop = 0, back = 1) {
   const last = CHAPTERS.length - 1, i = Math.min(last - 1, Math.max(0, Math.floor(s))), f = ease(s - i, 0.14, 0.86), near = Math.round(Math.min(last, Math.max(0, i + f)));
-  const a = stations[i].look, b = stations[i + 1].look, w = innerWidth, h = innerHeight, far = small() ? 2.05 : Math.max(1, 1.9 / (w / h)), arc = Math.sin(f * Math.PI);
-  const x = mix(a[0], b[0], f) + (i + f) * GAP, y = mix(a[1], b[1], f), z = mix(a[2], b[2], f) * far * 1.06 + arc * 5, c = clock(near), sway = Math.sin(c * Math.PI * 2);
+  const a = stations[i].look, b = stations[i + 1].look, w = innerWidth, h = innerHeight, far = small() ? 2.32 : Math.max(1, 1.9 / (w / h)), arc = Math.sin(f * Math.PI);
+  const x = mix(a[0], b[0], f) + (i + f) * GAP, y = mix(a[1], b[1], f), z = mix(a[2], b[2], f) * far * 1.06 * back + arc * 5, c = clock(near), sway = Math.sin(c * Math.PI * 2);
   camera.aspect = w / h; camera.position.set(x + sway * 0.55 + pointer.x * 1.6 - arc * 3, y + 0.75 + arc * 1.3 - pointer.y * 0.9, z); camera.lookAt(x + arc * 3, y, 0);
   const shift = small() ? 0 : shiftTo ?? mix(SHIFT[side(i)], SHIFT[side(i + 1)], f);
-  camera.setViewOffset(w, h, -shift * w, small() ? h * 0.18 : 0, w, h); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  key.position.set(x - 4.5, 9.5, 9); key.target.position.set(x, -0.6, 0); rim.position.set(x + 7, 5, -8); rim.target.position.set(x, 0, 0); low.position.set(x + 4, -2, 4);
+  camera.setViewOffset(w, h, -shift * w, small() ? h * 0.18 : h * drop, w, h); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  key.position.set(x - 4.5, 9.5, 9); key.target.position.set(x, -0.6, 0); rim.position.set(x + 7, 5, -8); rim.target.position.set(x, 0, 0); low.position.set(x + 4, 2, 8); glow.material.uniforms.x.value = x;
   stations.forEach((t, k) => { t.group.visible = Math.abs(k - i - f) < 1.4; if (t.group.visible) { t.update(clock(k)); t.group.updateMatrixWorld(true); } });
   lens.uniforms.focus.value = camera.position.distanceTo(v.set(x, y, 0.2)); motes.position.x = sway * 0.12;
-  const calm = 1 - ease(Math.min(f, 1 - f), 0.02, 0.2); tags(near, c, calm); composer.render(); return { near, calm };
+  const calm = 1 - ease(Math.min(f, 1 - f), 0, 0.05); tags(near, c, calm); composer.render(); return { near, calm };
 }
 const panel = $('#panel'); let shown = '';
 function write(html, cls, opacity = 1) { if (html !== shown) { panel.innerHTML = html; shown = html; } panel.className = cls; panel.style.opacity = opacity; }
@@ -99,7 +104,7 @@ window.shot = {
   clip(id, u) { show(CHAPTERS.findIndex(c => c.id === id), () => u); },
   // Dwell, glide, dwell. Each station plays its middle part while the camera is with it.
   journey(t) { const k = t * N, i = Math.min(N - 1, Math.floor(k)), d = k - i, s = i + (i < N - 1 ? Math.max(0, (d - 0.62) / 0.38) : 0); show(s, n => Math.min(0.9, Math.max(0.02, 0.1 + 0.62 * (k - n + 0.12)))); },
-  banner(u) { document.body.className = 'banner'; draw(0, () => u, 0); write('<h1>sham<em>run</em></h1><p>Run your analysis on data with nothing in it. Count how often it finds something.</p>', ''); },
+  banner(u) { document.body.className = 'banner'; draw(0, () => u, 0, 0.17, 1.22); write('<h1>sham<em>run</em></h1><p>Run your analysis on data with nothing in it. Count how often it finds something.</p>', ''); },
 };
 if (!capture) {
   $('#scroll').style.height = N * 150 + 'vh';

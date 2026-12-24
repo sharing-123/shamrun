@@ -499,7 +499,8 @@
    ],
    "p": 0.8536585365853658,
    "verdict": "undecided"
-  }
+  },
+  "text": "$ shamrun -n 40 --data noise.csv --target y --claim \"accuracy >= 0.7\" \\\n          --metric accuracy -- python leaky.py {data}\n\nshamrun  40 sham runs, null 'permute'\n  tests whether the target is independent of every other column, and rows are exchangeable\n\nReal data    finding   (accuracy >= 0.7)\nSham data    40 of 40 still claimed a finding, 100.0% (95% interval 91.2% to 100.0%)\n\nReal score 0.8625, sham scores 0.825 to 0.9375, median 0.875, p = 0.6585\n      0.825  ###########                                 4\n     0.8375  ###########                                 4\n       0.85  #################                           6\n     0.8625  ######                                      2  <- real data\n      0.875  ########################################   14\n     0.8875                                              0\n        0.9  ####################                        7\n     0.9125                                              0\n      0.925  #########                                   3\n\nThis program finds things that are not there, more often than the 5.0% you allowed. Its finding on the real data should not be trusted as it stands. The usual cause is a step that saw every row before the split, or many looks at the data with only the best one reported."
  },
  "real_signal": {
   "rows": 569,

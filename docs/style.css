@@ -21,6 +21,7 @@ body.wide header { display: none; }
 #tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 #tags .t { position: absolute; left: 0; top: 0; font: 500 19px/1.25 "Hanken Grotesk", sans-serif; white-space: pre; text-align: center; color: var(--ivory); text-shadow: 0 0 12px #000, 0 0 5px #000, 0 0 2px #000; opacity: 0; }
 #tags .big { font: 400 33px/1 "Bodoni Moda", serif; }
+#tags .plate { background: #0b0807d9; border: 1px solid #ffffff22; border-radius: 4px; padding: 5px 11px 7px; }
 #tags .num { font: 500 19px "Hanken Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
 #tags .tiny { font-size: 15px; }
 #tags .copper { color: #ff9f78; } #tags .amber { color: var(--amber); }

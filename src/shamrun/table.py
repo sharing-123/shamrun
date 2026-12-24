@@ -5,6 +5,7 @@ CSV cells are kept as text. Going through floats would turn 1.10 into 1.1 and 00
 from __future__ import annotations
 
 import csv
+import io
 import sys
 from pathlib import Path
 
@@ -27,7 +28,7 @@ class CsvTable:
         limit = csv.field_size_limit()
         csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
         try:
-            rows = [r for r in csv.reader(text.splitlines(keepends=True), delimiter=self.sep) if r]
+            rows = [r for r in csv.reader(io.StringIO(text, newline=""), delimiter=self.sep) if r]
         finally:
             csv.field_size_limit(limit)
         if not rows:

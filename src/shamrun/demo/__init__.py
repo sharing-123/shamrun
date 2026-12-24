@@ -38,5 +38,5 @@ def run(argv: list[str]) -> int:
                             metric="accuracy", n=args.n, workers=max(1, (os.cpu_count() or 2) - 2),
                             cache=folder / ".shamrun"), end="\n\n\n", flush=True)
     print(f"The data is noise, so every finding above is false. Both scripts are in {folder.as_posix()}, "
-          "and one line separates them.")
+          "and what separates them is where the columns are picked.")
     return 0

@@ -25,7 +25,7 @@ shamrun runs the command once on the real file and n times on copies whose signa
 | `cluster` | labels of whole clusters, or whole blocks between clusters of equal size when the target varies inside them | independence, clusters exchangeable | `--cluster` |
 | `shift` | the target, by a circular offset | independence of stationary series | nothing, `--time` if the file is out of order |
 | `chunks` | runs of consecutive rows | independence once dependence is shorter than a chunk | `--length` |
-| `residual` | residuals of the target after a linear fit on covariates | no effect beyond the covariates, approximate | `--covariates` |
+| `residual` | residuals of the target after a linear fit on covariates | no effect beyond the covariates, approximate | `--covariate` |
 | `noise` | the target, replaced by draws with matching mean and spread | target is pure noise | numeric target |
 
 A plain `permute` draws a warning when a column looks like a repeated identifier or when the target is autocorrelated in file order. The warning names the column, gives the number that triggered it and suggests the null to use.

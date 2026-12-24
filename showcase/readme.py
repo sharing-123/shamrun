@@ -50,7 +50,7 @@ The demo writes a file of pure noise, 80 rows by 1,000 columns, and audits two s
 
 {clip("report", "The report being printed")}
 
-The second script picks the columns inside each fold. On the same noise it scores {fixed['real']:.0%}, and {fixed['findings']} of {fixed['runs']} shams get past the 70% mark. The repair is a matter of moving one step.
+The second script picks the columns inside each fold. On the same noise it scores {fixed['real']:.0%}, and {fixed['findings']} of {fixed['runs']} shams get{'s' * (fixed['findings'] == 1)} past the 70% mark. The repair is a matter of moving one step.
 
 {clip("bells", "Forty copper bells strike, and one silver bell")}
 

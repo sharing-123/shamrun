@@ -23,7 +23,7 @@ The demo writes a file of pure noise, 80 rows by 1,000 columns, and audits two s
 
 <img src="assets/report.webp" width="100%" alt="The report being printed">
 
-The second script picks the columns inside each fold. On the same noise it scores 40%, and 1 of 40 shams get past the 70% mark. The repair is a matter of moving one step.
+The second script picks the columns inside each fold. On the same noise it scores 40%, and 1 of 40 shams gets past the 70% mark. The repair is a matter of moving one step.
 
 <img src="assets/bells.webp" width="100%" alt="Forty copper bells strike, and one silver bell">
 

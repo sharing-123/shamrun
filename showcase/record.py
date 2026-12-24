@@ -115,7 +115,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         record(names[0])
     else:
-        names = names or ["journey", "phone", "banner", "report", "orlojes", "bells", "columns", "platters", "horn", "signal"]
+        names = names or ["journey", "phone", "banner", "report", "bells", "columns", "platters", "horn", "signal"]
         with ThreadPoolExecutor(4) as pool:  # four browsers at a time
             codes = list(pool.map(lambda n: subprocess.call([sys.executable, __file__, n]), names))
         if any(codes):

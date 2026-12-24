@@ -57,14 +57,16 @@ def test_only_the_target_changes_in_the_copy(box):
 
 
 def test_runs_resume_and_new_claims_cost_nothing(box):
-    cmd = box.script(SUM + "open('count','a').write('x')\n")
+    # one file for each run, because parallel appends to one file can overwrite each other on Windows
+    count = SUM + "import uuid;open(f'ran-{uuid.uuid4()}','w').close()\n"
+    cmd = box.script(count)
     audit_command(cmd, "d.csv", "y", claim="hit", n=5)
     r = audit_command(cmd, "d.csv", "y", claim="r > 0.9", n=8)
-    assert len((box.path / "count").read_text()) == 9
+    assert len(list(box.path.glob("ran-*"))) == 9
     assert sum(x.cached for x in r.shams) == 5
-    box.script(SUM + "open('count','a').write('x')\n# edited\n")
+    box.script(count + "# edited\n")
     audit_command(cmd, "d.csv", "y", claim="hit", n=2)
-    assert len((box.path / "count").read_text()) == 12
+    assert len(list(box.path.glob("ran-*"))) == 12
 
 
 def test_failed_runs_are_reported_and_never_counted_as_no(box):

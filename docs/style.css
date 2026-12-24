@@ -1,0 +1,43 @@
+:root { --ink: #060403; --ivory: #f4eee8; --muted: #b3a9a2; --copper: #ec8259; --silver: #d5dae2; --amber: #ffb45c; }
+* { box-sizing: border-box; }
+html { background: var(--ink); color: var(--ivory); font: 400 17px/1.55 "Hanken Grotesk", sans-serif; }
+body { margin: 0; overflow-x: clip; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+header { position: fixed; left: 60px; top: 36px; z-index: 3; }
+body.right header { left: auto; right: 60px; }
+header a { font: 400 27px "Bodoni Moda", serif; color: var(--ivory); text-decoration: none; }
+em { font-style: italic; color: var(--copper); }
+#panel { position: fixed; top: 0; bottom: 0; width: 41vw; padding: 24px 0 0 60px; display: flex; flex-direction: column; justify-content: center; z-index: 2; pointer-events: none; }
+#panel.right { right: 0; padding: 24px 60px 0 0; }
+#panel.left { left: 0; }
+h2 { font: 400 clamp(30px, 3.75vw, 66px)/1.08 "Bodoni Moda", serif; letter-spacing: -0.012em; margin: 0 0 22px; text-wrap: balance; }
+#panel p { margin: 0; color: #ddd4cd; max-width: 26em; font-size: clamp(16px, 1.6vw, 26px); line-height: 1.5; }
+pre { margin: 0; font: 400 clamp(11px, 1.08vw, 18px)/1.5 "IBM Plex Mono", monospace; white-space: pre-wrap; color: #d9d2cc; }
+pre i { font-style: normal; color: var(--silver); } pre b { font-weight: 500; color: var(--amber); }
+.sheet { background: #0d0907e6; border: 1px solid #ec825944; border-radius: 6px; padding: 22px 26px; }
+#panel.wide { left: 0; width: 68vw; padding: 0 0 0 40px; }
+body.wide header { display: none; }
+.caret { background: var(--amber); color: transparent; }
+#tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+#tags .t { position: absolute; left: 0; top: 0; font: 500 19px/1.25 "Hanken Grotesk", sans-serif; white-space: pre; text-align: center; color: var(--ivory); text-shadow: 0 0 12px #000, 0 0 5px #000, 0 0 2px #000; opacity: 0; }
+#tags .big { font: 400 33px/1 "Bodoni Moda", serif; }
+#tags .num { font: 500 19px "Hanken Grotesk", sans-serif; font-variant-numeric: tabular-nums; }
+#tags .tiny { font-size: 15px; }
+#tags .copper { color: #ff9f78; } #tags .amber { color: var(--amber); }
+body.banner header { display: none; }
+body.banner #panel { width: 100%; left: 0; padding: 0 0 30px; justify-content: flex-end; align-items: center; text-align: center; background: linear-gradient(#06040300 50%, #060403e0 82%); }
+body.banner h1 { font: 400 108px/1 "Bodoni Moda", serif; letter-spacing: -0.02em; margin: 0 0 8px; }
+body.banner #panel p { font-size: 22px; max-width: none; }
+body.banner #tags { display: none; }
+/* what is left when WebGL or scripts are missing */
+#plain { max-width: 42em; margin: 0 auto; padding: 120px 30px 80px; position: relative; z-index: 2; }
+#plain h1 { font: 400 46px/1.1 "Bodoni Moda", serif; } #plain a { color: var(--copper); }
+.live #plain { display: none; }
+@media (max-width: 820px) {
+  html { font-size: 16px; }
+  header, body.right header { left: 28px; right: auto; top: 28px; }
+  #panel, #panel.right { left: 0; right: 0; width: 100%; padding: 0 28px 38px; justify-content: flex-end; background: linear-gradient(#06040300 48%, #060403e8 68%); }
+  h2 { font-size: 30px; margin-bottom: 14px; } .sheet { padding: 13px 14px; } pre { font-size: 9.6px; }
+  #tags .t { font-size: 13px; } #tags .big { font-size: 21px; } #tags .num { font-size: 11px; } #tags .tiny { font-size: 9px; }
+  #panel.wide { width: 100%; padding: 0 18px 26px; }
+}

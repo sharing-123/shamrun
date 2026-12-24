@@ -104,6 +104,12 @@ def main():
             ev["demo"][name] = dict(real=r["real"]["metric"], shams=[s["metric"] for s in r["shams"]], findings=r["false_findings"],
                                     runs=r["completed"], ci=r["ci95"], p=r["p_value"], verdict=r["verdict"])
 
+        text = subprocess.run([sys.executable, "-m", "shamrun", "--data", "noise.csv", "--target", "y", "-n", "40", "--no-cache", "--claim",
+                               "accuracy >= 0.7", "--metric", "accuracy", "--", sys.executable, str(demo / "leaky.py"), "{data}"],
+                              capture_output=True, text=True, cwd=tmp, check=False).stdout
+        ev["demo"]["text"] = ('$ shamrun -n 40 --data noise.csv --target y --claim "accuracy >= 0.7" \\\n          --metric accuracy '
+                              "-- python leaky.py {data}\n\n" + text.strip())
+
         # Real measurements with a real signal. Wisconsin breast cancer data, CC BY 4.0, shipped with scikit-learn.
         from sklearn.datasets import load_breast_cancer
         bc = load_breast_cancer(as_frame=True).frame.rename(columns={"target": "y"})
@@ -143,7 +149,7 @@ def main():
         print(f"20 datasets  {r['name']:<46}{r['rate']:.3f}")
     for k in ("designs", "p_calibration", "coverage_n50", "zero_findings", "overhead", "versions", "seconds"):
         print(k, json.dumps(ev[k])[:700])
-    for k, v in [*ev["demo"].items(), ("breast cancer", ev["real_signal"])]:
+    for k, v in [("leaky", ev["demo"]["leaky"]), ("fixed", ev["demo"]["fixed"]), ("breast cancer", ev["real_signal"])]:
         print(k, v["real"], v["findings"], v["runs"], v["ci"], v["p"], min(v["shams"]), max(v["shams"]))
 
 

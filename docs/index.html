@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shamrun, a placebo test for pipelines and agents</title>
+<meta name="description" content="Reruns your whole pipeline on data with the signal destroyed and counts how often it still finds something.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23060403'/><circle cx='16' cy='16' r='10' fill='none' stroke='%23ec8259' stroke-width='2'/><path d='M16 16l5-6' stroke='%23d5dae2' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="tags" aria-hidden="true"></div>
+<header><a href="https://github.com/sharing-123/shamrun">sham<em>run</em></a></header>
+<main id="panel" aria-live="off"></main>
+<section id="plain">
+<h1>Run your analysis on data with nothing in it</h1>
+<p>shamrun runs a script, a pipeline or an agent on copies of your data whose signal has been destroyed, and counts how often it still announces a finding. It then says how high that rate could really be, and where the score on your real data falls among the shams.</p>
+<p>This page draws the measurements in 3D and needs WebGL. Everything on it is also in the <a href="https://github.com/sharing-123/shamrun#readme">README</a>.</p>
+</section>
+<div id="scroll"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

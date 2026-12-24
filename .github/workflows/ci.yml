@@ -21,7 +21,7 @@ jobs:
         python: ["3.11", "3.12", "3.13", "3.14"]
         numpy: ["2.*"]
         include:
-          - {os: ubuntu-latest, python: "3.11", numpy: "1.26.*", extra: "pandas==2.2.*"}
+          - {os: ubuntu-latest, python: "3.11", numpy: "1.26.*", extra: "pandas==2.2.* pyarrow==17.*"}
           - {os: windows-latest, python: "3.11", numpy: "2.*"}
           - {os: windows-latest, python: "3.14", numpy: "2.*"}
           - {os: macos-latest, python: "3.13", numpy: "2.*"}

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, numpy ${{ matrix.numpy }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        numpy: ["2.*"]
+        include:
+          - {os: ubuntu-latest, python: "3.11", numpy: "1.26.*", extra: "pandas==2.2.*"}
+          - {os: windows-latest, python: "3.11", numpy: "2.*"}
+          - {os: windows-latest, python: "3.14", numpy: "2.*"}
+          - {os: macos-latest, python: "3.13", numpy: "2.*"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv venv
+      - run: uv pip install -e ".[test]" "numpy==${{ matrix.numpy }}" ${{ matrix.extra }}
+      - run: uv run --no-sync pytest -q -n auto --durations=5
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx ruff check src tests showcase
+      - run: uvx --from actionlint-py actionlint
+
+  package:
+    name: Build and try the wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Run the demo from the installed wheel
+        run: |
+          uv venv /tmp/try
+          uv pip install --python /tmp/try dist/*.whl
+          cd /tmp && /tmp/try/bin/shamrun demo | tee out.txt
+          grep -q "40 of 40 still claimed" out.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error

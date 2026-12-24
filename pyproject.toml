@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shamrun"
+version = "0.1.0"
+description = "Reruns your whole pipeline on data with the signal destroyed and counts how often it still finds something."
+dynamic = ["readme"]
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["numpy>=1.26"]
+keywords = ["placebo", "permutation-test", "data-leakage", "negative-control", "false-positive", "ai-agents", "data-science"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/sharing-123/shamrun"
+Issues = "https://github.com/sharing-123/shamrun/issues"
+Changelog = "https://github.com/sharing-123/shamrun/blob/main/CHANGELOG.md"
+
+[project.scripts]
+shamrun = "shamrun.cli:main"
+
+[project.optional-dependencies]
+parquet = ["pandas>=2.2", "pyarrow"]
+test = ["pytest", "pytest-xdist", "pandas>=2.2", "pyarrow", "scipy", "scikit-learn"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/assets", "/docs", "/showcase", "/research", "/.github"]
+
+# PyPI cannot resolve relative links, so they are made absolute at build time.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+substitutions = [
+  { pattern = """(src|srcset)=(["'])(?!https?:)""", replacement = '\1=\2https://github.com/sharing-123/shamrun/raw/main/' },
+  { pattern = """href=(["'])(?!https?:|#)""", replacement = 'href=\1https://github.com/sharing-123/shamrun/blob/main/' },
+  { pattern = '\]\((?!https?:|#)', replacement = '](https://github.com/sharing-123/shamrun/blob/main/' },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B904", "B905", "E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"showcase/*" = ["E501"]
